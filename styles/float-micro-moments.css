@@ -1,0 +1,107 @@
+/*
+ * Float Micro Moments — lightweight interaction polish
+ * Inspired by the interaction principles demonstrated in
+ * https://github.com/guanmo-ai/ui-moments (MIT).
+ *
+ * Deliberately CSS-only:
+ * - no new runtime dependencies or event listeners
+ * - no infinite animation or expensive animated filters
+ * - no transforms on draggable desktop icons / swipe rows
+ * - respects prefers-reduced-motion
+ * This file only affects the existing chat and shared button UI.
+ */
+
+:root {
+  --float-motion-spring: cubic-bezier(.22, 1.3, .42, 1);
+  --float-motion-fast: 150ms;
+}
+
+/* 1. Chat composer: tactile buttons and a small paper-plane response. */
+.chat-app .chat-input-actions > button:not(:disabled) {
+  transform-origin: center;
+  transition: transform var(--float-motion-fast) var(--float-motion-spring),
+              opacity var(--float-motion-fast) ease;
+}
+
+.chat-app .chat-input-actions > button:not(:disabled):active {
+  transform: scale(.88);
+}
+
+.chat-app .chat-input-actions > button svg {
+  transition: transform 180ms var(--float-motion-spring);
+}
+
+.chat-app .chat-input-actions > button[aria-label="发送"]:not(:disabled):active svg {
+  transform: translate3d(2px, -2px, 0) rotate(8deg);
+}
+
+/* 2. Tab indicator: selected tab settles into place without moving neighbors. */
+@keyframes float-micro-tab-settle {
+  from { transform: scale(.94); opacity: .78; }
+  65%  { transform: scale(1.035); opacity: 1; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+.chat-app .chat-list-tab.active {
+  animation: float-micro-tab-settle 240ms var(--float-motion-spring) both;
+}
+
+.chat-app .chat-list-tab:not(.active):active {
+  transform: scale(.96);
+}
+
+/* 3. Soft input focus: no layout shift or moving keyboard target. */
+.chat-app .chat-search-bar {
+  transition: box-shadow 180ms ease, background-color 180ms ease;
+}
+
+.chat-app .chat-search-bar:focus-within {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--c-action-blue, #246bfd) 19%, transparent);
+}
+
+/* 4. Shared button feedback, scoped away from draggable desktop elements. */
+.phone-shell .ui-btn:not(:disabled),
+.phone-shell .ui-icon-btn:not(:disabled),
+.phone-shell .page-back-btn:not(:disabled) {
+  transition: transform var(--float-motion-fast) var(--float-motion-spring),
+              opacity var(--float-motion-fast) ease,
+              background-color 180ms ease;
+}
+
+.phone-shell .ui-btn:not(:disabled):active,
+.phone-shell .ui-icon-btn:not(:disabled):active,
+.phone-shell .page-back-btn:not(:disabled):active {
+  transform: scale(.96);
+}
+
+/* Swipe actions preserve their own physics; only animate the revealed buttons. */
+.chat-app .ui-swipe-actions button:not(:disabled) {
+  transition: transform 140ms var(--float-motion-spring);
+}
+
+.chat-app .ui-swipe-actions button:not(:disabled):active {
+  transform: scale(.93);
+}
+
+/* Keyboard users still get a visible focus affordance. */
+.chat-app .chat-input-actions > button:focus-visible,
+.phone-shell .ui-btn:focus-visible,
+.phone-shell .ui-icon-btn:focus-visible {
+  outline: 2px solid var(--c-action-blue, #246bfd);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-app .chat-input-actions > button,
+  .chat-app .chat-input-actions > button svg,
+  .chat-app .chat-list-tab.active,
+  .chat-app .chat-list-tab:not(.active),
+  .chat-app .chat-search-bar,
+  .chat-app .ui-swipe-actions button,
+  .phone-shell .ui-btn,
+  .phone-shell .ui-icon-btn,
+  .phone-shell .page-back-btn {
+    animation: none !important;
+    transition: none !important;
+  }
+}
